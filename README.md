@@ -116,7 +116,15 @@ Here's an example for electrical engineering:
 ```yaml
 lists:
   - key: eng
-    title_include: [electrical, hardware, embedded, power systems]
+tracks:
+  - name: Chip design
+    urgent: true
+    words: [asic, vlsi, " rtl", "rtl "]
+  - name: Hardware
+    words: [electrical engineer, hardware, embedded]
+title_exclude: [substation, construction, mba]
+eligibility:
+  exclude_companies: [AECOM, Kiewit]
 match: any
 criteria:
   min_hourly_pay: 30
@@ -128,8 +136,17 @@ criteria:
 - **`lists`**: the site's short names, which are the `?k=` value in its URLs. `cs` is
   Cybersecurity, `swe` is Software Engineering, `eng` is Engineering and Development,
   and `aiml` is ML/AI. Run `python -m jobscanner --show-lists` to see all of them.
-  `title_include` and `title_exclude` keep or drop titles that contain any of the
-  given words. They're case-insensitive.
+- **`tracks`**: the kinds of roles you want, best first. A title needs a word from one of
+  them or it's skipped, and it counts as the first track that matches. Better tracks are
+  emailed first, ahead of top companies and pay, and each email card shows its track.
+  A track with `urgent: true` is emailed right away instead of waiting for the digest.
+  Words are case-insensitive and match anywhere in the title, even inside other words, so
+  short ones are written as phrases (`" ic design"`, not `ic`) or with a space on one side
+  (`"rf "`, `" rf"`).
+- **`title_exclude`**: titles containing any of these words are dropped, even when a
+  track matches.
+- **`eligibility.exclude_companies`**: drop everything from these companies. Names match
+  the same way as `priority_companies`.
 - **GitHub lists**: a list entry with `repo:` reads a community internship repo instead,
   such as `SimplifyJobs/Summer2027-Internships`. Any repo with
   `.github/scripts/listings.json` in that format works. Those lists have no pay or
@@ -143,7 +160,7 @@ criteria:
   Recruiting careers URL (`https://….oraclecloud.com/hcmUI/CandidateExperience/en/sites/…`),
   or `careers: amazon`, `google` or `apple` for those companies' own sites. Meta and
   Microsoft aren't supported, because their job search only works in a browser. The section's
-  `title_require`, `title_include` and `title_exclude` apply to every site. The first
+  `title_require` (words like `intern` and `co-op` the title must have) applies to every site, along with `tracks` and `title_exclude`. The first
   check of a new site only records what's already posted, and after that you get each
   new job. Every company listed here counts as a priority company, and jobs located only
   outside the US are skipped.
