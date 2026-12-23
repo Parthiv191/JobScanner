@@ -15,6 +15,9 @@ lists:
   # Bump the repo name each season, e.g. Summer2028-Internships.
   - key: github
     repo: SimplifyJobs/Summer2027-Internships
+  # A second community list in the same format; it carries roles Simplify's list misses.
+  - key: github-vansh
+    repo: vanshb03/Summer2027-Internships
 
 # Role tracks, best first. A title needs a word from one of these or it's skipped, and
 # it belongs to the FIRST track that matches. Better tracks are emailed first, and tracks
@@ -109,9 +112,60 @@ company_sites:
     - {company: Northrop Grumman, workday: "https://ngc.wd1.myworkdayjobs.com/Northrop_Grumman_External_Site"}
     - {company: RTX, workday: "https://globalhr.wd5.myworkdayjobs.com/REC_RTX_Ext_Gateway"}  # Raytheon, Collins, Pratt & Whitney
     - {company: Draper, workday: "https://draper.wd5.myworkdayjobs.com/Draper_Careers"}
+    # --- Chips & EDA ---
+    - {company: Analog Devices, workday: "https://analogdevices.wd1.myworkdayjobs.com/External"}
+    - {company: Marvell, workday: "https://marvell.wd1.myworkdayjobs.com/MarvellCareers"}
+    - {company: Microchip, workday: "https://microchiphr.wd5.myworkdayjobs.com/External"}
+    - {company: NXP Semiconductors, workday: "https://nxp.myworkdayjobs.com/careers"}
+    - {company: Monolithic Power Systems, workday: "https://monolithicpower.wd12.myworkdayjobs.com/MPS_Careers"}
+    - {company: Cadence, workday: "https://cadence.wd1.myworkdayjobs.com/External_Careers"}
+    - {company: GlobalFoundries, workday: "https://globalfoundries.wd1.myworkdayjobs.com/External"}
+    - {company: Cirrus Logic, greenhouse: cirruslogic}        # EMPTY now (8 jobs)
+    - {company: Astera Labs, greenhouse: asteralabs}
+    - {company: Lightmatter, greenhouse: lightmatter}
+    - {company: SambaNova, greenhouse: sambanovasystems}
+    - {company: Cerebras, ashby: cerebras}                     # EMPTY now (108 jobs)
+    - {company: Tenstorrent, greenhouse: tenstorrent}          # EMPTY now (140 jobs)
+    - {company: Etched, ashby: etched}
+    # --- Chip equipment & test ---
+    - {company: KLA, workday: "https://kla.wd1.myworkdayjobs.com/Search"}
+    - {company: Applied Materials, workday: "https://amat.wd1.myworkdayjobs.com/External"}
+    # --- Hardware / robotics / EV ---
+    - {company: Neuralink, greenhouse: neuralink}
+    - {company: Lucid, greenhouse: lucidmotors}
+    - {company: Figure AI, greenhouse: figureai}
+    - {company: Boston Dynamics, workday: "https://bostondynamics.wd1.myworkdayjobs.com/Boston_Dynamics"}
+    - {company: Bloom Energy, workday: "https://bloomenergy.wd1.myworkdayjobs.com/BloomEnergyCareers"}
+    - {company: Waymo, greenhouse: waymo}
+    - {company: Zoox, lever: zoox}
+    - {company: Nuro, greenhouse: nuro}
+    - {company: Cisco, workday: "https://cisco.wd5.myworkdayjobs.com/Cisco_Careers"}
+    - {company: Hewlett Packard Enterprise, workday: "https://hpe.wd5.myworkdayjobs.com/Jobsathpe"}
+    - {company: Amazon, careers: amazon}
+    - {company: Google, careers: google}
+    # --- Space & defense ---
+    - {company: SpaceX, greenhouse: spacex}
+    - {company: Anduril Industries, greenhouse: andurilindustries}
+    - {company: Saronic, ashby: saronic}
+    - {company: Blue Origin, workday: "https://blueorigin.wd5.myworkdayjobs.com/BlueOrigin"}
+    - {company: Astranis, greenhouse: astranis}
+    - {company: Planet Labs, greenhouse: planetlabs}
+    - {company: Rocket Lab, greenhouse: rocketlab}
+    - {company: Relativity Space, greenhouse: relativity}     # EMPTY now (346 jobs)
+    - {company: Boeing, workday: "https://boeing.wd1.myworkdayjobs.com/EXTERNAL_CAREERS"}  # EMPTY now (keyword search, 100 jobs)
+    - {company: CACI, workday: "https://caci.wd1.myworkdayjobs.com/External"}
+    - {company: Aerospace Corporation, workday: "https://aero.wd5.myworkdayjobs.com/External"}
+    - {company: Leidos, workday: "https://leidos.wd5.myworkdayjobs.com/External"}
+    - {company: Booz Allen Hamilton, workday: "https://bah.wd1.myworkdayjobs.com/BAH_Jobs"}
+    # --- Trading FPGA ---
+    - {company: Jane Street, greenhouse: janestreet}           # EMPTY now (214 jobs)
+    - {company: Hudson River Trading, greenhouse: wehrtyou}
+    - {company: IMC, greenhouse: imc}
     # Not checkable directly (their job sites block automated requests, only load in a
-    # browser, or use a system without a public feed): Tesla, Lockheed Martin, AMD, Qualcomm
-    # and others. They're top companies below, so their jobs on intern-list.com and the
+    # browser, or use a system without a public feed): Tesla, Lockheed Martin, AMD, Qualcomm,
+    # Texas Instruments, Skyworks, Qorvo, Infineon, Teradyne, Keysight, Lattice, Western Digital,
+    # Arm and others. To add a company, put its entry in a file and run
+    # `python tools/probe_sites.py file.yaml` first: it says whether the board works. They're top companies below, so their jobs on intern-list.com and the
     # GitHub list still get the ★.
 
 # Skip jobs you can't take. These apply before the criteria below.

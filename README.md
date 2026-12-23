@@ -1,30 +1,39 @@
 # JobScanner
 
 Email alerts, every 30 minutes, of new internships that are worth your time, from
-[intern-list.com](https://www.intern-list.com/), a community GitHub internship list, and
-about 100 top companies' own career sites. It runs free on GitHub Actions, so nothing runs on your computer.
+[intern-list.com](https://www.intern-list.com/), two community GitHub internship lists, and
+about 50 top companies' own career sites. It runs free on GitHub Actions, so nothing runs on your computer.
 
 Every 30 minutes (or however often you schedule it) it checks the lists you choose. It emails **every** newly posted internship
 that matches your rules, ranked best-first. Top matches arrive right away and the rest
 can wait for one morning digest. If nothing new matches, it sends no email.
 It never sends the same posting twice.
 
-The default [`config.yaml`](config.yaml) watches **Cybersecurity** plus **network
-engineering** roles, on intern-list, SimplifyJobs' Summer 2027 list and 106 company
-career sites (security vendors, telecom, big tech, defense, banks and consulting).
-A posting qualifies if it meets any one of these:
+The default [`config.yaml`](config.yaml) watches **electrical and computer engineering**
+roles on intern-list, the SimplifyJobs and vanshb03 Summer 2027 lists, and 52 company career
+sites (chips and EDA, chip equipment, hardware and EV, space and defense, and trading firms that hire
+FPGA interns). Each title is sorted into a role track, best first:
 
-- pays **≥ $35/hr**
-- is in the **Bay Area, LA, San Diego, Seattle, NYC, Boston, Chicago, Austin, DC** or
-  anywhere in **CT**
+1. Chip design & verification
+2. Silicon test & validation
+3. FPGA & digital hardware
+4. Embedded & firmware
+5. Power electronics & batteries
+6. Hardware & electronics
+
+A title that fits no track is skipped, and so are facilities, utility, construction and other
+off-target roles. A posting then qualifies if it meets any one of these:
+
+- pays **≥ $28/hr**
+- is anywhere in the US
 - is at a **large company** (10,000+ employees) or a priority company, such as
-  Palo Alto Networks, CrowdStrike, NVIDIA, Apple or Meta, and is also in one of those
-  places, remote, or posted without a specific city
+  Analog Devices, Marvell, NVIDIA, Apple or RTX, and is also in the US, remote, or posted
+  without a specific city
 
 It skips roles for graduating classes other than May 2028 and PhD-only roles.
 
-The ranking puts priority companies first, then higher pay, then a preferred location,
-then bigger companies, then the newest postings.
+The ranking puts better tracks first, then priority companies, then higher pay, then a
+preferred location, then bigger companies, then the newest postings.
 
 ## Set it up for yourself (about 10 minutes)
 
