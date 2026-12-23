@@ -6,70 +6,99 @@
 #   (run `python -m jobscanner --show-lists` to see them all; there's no separate
 #   electrical or hardware list, so EE roles come from eng, plus swe's embedded/firmware ones)
 # Jobs come from jobright.ai, which powers the site's job tables.
-# Optional per list: title_include (keep only titles containing any of these)
-# and title_exclude (drop titles containing any of these). Case-insensitive.
-#
-# Words match anywhere in the title, even inside other words: "ic" would match
-# "electrical" and "public", "rf" would match "performance". So short terms are written
-# as phrases ("ic design") or with a space on one side ("rf ", " rf"), which needs quotes.
-# An exclude always wins over an include.
-
+# Titles are filtered and ranked by the `tracks` and `title_exclude` sections below.
 lists:
   - key: eng
-    # The EE words, shared by every list below (&ee_words names the list; *ee_words reuses it).
-    title_include: &ee_words [
-      # electrical and electronics in general
-      electric, electronic, hardware, " hw", "hw/", computer engineer,
-      # analog, mixed-signal, power
-      analog, mixed-signal, signal, power, pmic, battery, motor control,
-      # chips
-      circuit, silicon, semiconductor, ic design, ic layout, ic test, ic validation, ic verification,
-      analog ic, power ic, rfic, asic, vlsi, fpga, "rtl ", " rtl", soc design, soc engineer, physical design,
-      digital design, soft ip, pmu, dram, hbm, gpu architecture, computer architecture,
-      # RF and signals
-      "rf ", " rf", "rf/", microwave, antenna, radar, dsp,
-      # board level
-      pcb, layout, embedded, firmware,
-      # test, validation, product and applications engineering
-      verification, validation, characterization, design evaluation, test, failure analysis,
-      applications engineer, application engineer, product engineer,
-      # adjacent hardware
-      photonic, optical, sensor, microsystems, microfabrication, avionics, mechatronics,
-    ]
-    title_exclude: &not_ee [
-      # software, data and business roles
-      frontend, front end, front-end, backend, back end, back-end, full stack, full-stack, fullstack,
-      data scientist, data science, data analyst, data engineer, systems administrator,
-      marketing, sales, finance, financial, accounting, cybersecurity, cyber security,
-      # software QA and test software (hardware test stays: "Hardware/Software Testing" passes)
-      software test intern, software testing engineer, software qa, qa, engineer in test, test software,
-      # not intern-level ("senior" alone would drop "Senior Technical Intern - Firmware")
-      senior engineer, staff engineer, manager, research scientist,
-      # "power", "test" and "sensor" in non-EE titles
-      power bi, powerbi, powerapps, power apps, power platform, power automate,
-      construction materials, materials testing, civil engineer, sensory,
-      flight test, propulsion test, gas turbine,
-      # one-offs seen in real postings
-      model validation, middleware, ai product, ai application, electronic data,
-    ]
   - key: swe
-    title_include: *ee_words
-    title_exclude: *not_ee
   # A community GitHub list of brand-name internships (any key name; `repo` makes it a
   # GitHub list). No pay or company size there, so these qualify by location or priority company.
   # Bump the repo name each season, e.g. Summer2028-Internships.
   - key: github
     repo: SimplifyJobs/Summer2027-Internships
-    title_include: *ee_words
-    title_exclude: *not_ee
+
+# Role tracks, best first. A title needs a word from one of these or it's skipped, and
+# it belongs to the FIRST track that matches. Better tracks are emailed first, and tracks
+# marked urgent are emailed right away even when pay is unknown (others wait for the digest).
+# Words are case-insensitive and match anywhere in the title, even inside other words:
+# "ate" would match "graduate" and "asic" would match "basic". So short terms are written
+# as phrases ("ic design") or with a space on one side ("rf ", " rf"), which needs quotes.
+tracks:
+  - name: Chip design & verification
+    urgent: true
+    words: [
+      " asic", "asic ", "asic/", " rtl", "rtl ", "rtl/", vlsi, soc design, soc engineer, physical design,
+      design verification, verification engineer, digital design, digital ic, analog ic, analog design,
+      mixed-signal, mixed signal, " ic design", " ic layout", circuit design, integrated circuit, analog, cpu,
+      gpu architecture, computer architecture, silicon design, logic design, dft, design for test, standard cell,
+      rfic, memory design, sram, hbm, dram, pmu, layout design, analog layout, chip design,
+      hardware verification, digital verification, hardware & design verification, "digital intern",
+    ]
+  - name: Silicon test & validation
+    urgent: true
+    words: [
+      post-silicon, post silicon, silicon validation, silicon, device characterization, hardware characterization,
+      electrical characterization, design evaluation, validation, verification, failure analysis,
+      " ic test", " ic validation", " ate ", " ate/", bring-up, bringup, semiconductor, product engineer,
+      applications engineer, application engineer, hardware validation, electrical validation,
+      test structure, photonics validation,
+    ]
+  - name: FPGA & digital hardware
+    words: [fpga, hdl, digital hardware, hardware design, signal integrity, power integrity, sipi]
+  - name: Embedded & firmware
+    words: [embedded, firmware, microcontroller, bsp, board support, device driver]
+  - name: Power electronics & batteries
+    words: [power electronics, battery, bms, inverter, motor control, pmic, dc-dc, dc/dc, power conversion, power management,
+      power solutions, motor drive, electric motor, electric machine, charging, electrification, high voltage]
+  - name: Hardware & electronics
+    words: [
+      hardware, electrical, wireless, radio frequency, testing engineer, test eng, hardware engineer, hardware engineering, hardware development, hardware intern, electrical engineer,
+      electrical engineering, electronics, electronic, computer engineer, pcb, printed circuit, "rf ", " rf", "rf/",
+      rf hardware, microwave, antenna, radar, test engineer, test engineering, hardware test, electrical design,
+      electrical test, avionics, mechatronics, dsp, signal processing, sensor,
+    ]
+
+# Titles with any of these words are dropped, even when a track matches.
+title_exclude: [
+  # software, data and business roles
+  frontend, front end, front-end, backend, back end, back-end, full stack, full-stack, fullstack,
+  data scientist, data science, data analyst, data engineer, systems administrator,
+  marketing, sales, finance, financial, accounting, cybersecurity, cyber security,
+  # software QA and test software (hardware test stays: "Hardware/Software Testing" passes)
+  software test intern, software testing engineer, software qa, qa, engineer in test, test software,
+  # not intern-level ("senior" alone would drop "Senior Technical Intern - Firmware")
+  senior engineer, staff engineer, manager, research scientist,
+  # "power", "test" and "sensor" in non-EE titles
+  power bi, powerbi, powerapps, power apps, power platform, power automate,
+  construction materials, materials testing, civil engineer, sensory,
+  flight test, propulsion test, gas turbine,
+  # one-offs seen in real postings
+  model validation, middleware, ai product, ai application, electronic data,
+  # utilities, construction and facilities
+  substation, transmission, distribution, power generation, generation facility, power plant,
+  utility, utilities, " mep", building, construction, project engineer, field engineer, field service,
+  technician, associate's degree, associate degree, mba, structural, civil, hvac, facilities,
+  mission critical, commissioning,
+  # plant, quality, mechanical and materials roles
+  manufacturing engineer, quality engineer, process engineer, optical engineer, optics, metrology,
+  materials, chemical, mechanical engineer, mechanical engineering intern, sales engineer,
+  validation co-op, validation engineering co-op, validation engineer co-op,
+  # software, vehicle and non-hardware validation, test automation
+  software validation, sw validation, computer systems validation, app validation, sap validation, quality validation,
+  vehicle validation, durability, infotainment, assay, model risk, verification and validation,
+  software application, test automation engineer, test automation intern, test automation specialist, automation test,
+  software & systems testing,
+  # utility, plant and process work that says "electrical" or "power"
+  power system, power grid, power delivery, power station, power intern, hydropower, thermal power, gas power,
+  arc flash, short circuit, instrumentation, controls engineer, electrical maintenance, maintenance,
+  plumbing, wastewater, lighting, powertrain, site coordinator, process development, " etch",
+  battery manufacturing, process integration,
+]
 
 # Check top companies' own career sites too: jobs appear there before aggregators copy
 # them. Sites only say which day a job went up, so the first check of a new site just
-# records what's there; after that you get each new job. Every site uses these filters.
+# records what's there; after that you get each new job. Every site uses the tracks and title_exclude above, plus `title_require` here.
 company_sites:
   title_require: [intern, co-op]
-  title_include: *ee_words
-  title_exclude: *not_ee
   sites:
     - {company: Apple, careers: apple}
     - {company: NVIDIA, workday: "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite"}
@@ -88,6 +117,22 @@ company_sites:
 eligibility:
   graduation: 2028-05     # your graduation (YYYY-MM): skips roles for other grad classes
   skip_phd_only: true
+  # Postings from these companies are dropped (same name matching as priority_companies).
+  exclude_companies: [
+    AECOM, Burns & McDonnell, Black & Veatch, WSP, Salas O'Brien, Legence, Egan Company, Constellation,
+    Brown and Caldwell, Enercon, Enercon Services, Ampirical, Eversource Energy, Port Authority NY NJ,
+    Austin Brockenbrough & Associates, Audubon Companies, Ace Electric, Civil Science,
+    # more consultancies, contractors and utilities seen in the audit
+    Arup, HDR, Arcadis, Kiewit, TRC Companies, Hargrove Engineers & Constructors, Mason & Hanger, ITAC,
+    Nexus Engineering Group, Tampa Electric, GE Vernova, Hatch, Gradiant, Haag, Bluecrest Partners,
+    McClure Company, McKim & Creed, Ciorba Group, Leo A Daly, EDG, Ardurra, Westinghouse Electric Company,
+    Zachry Group, Smith Seckman Reid, SSOE Group, Stanley Consultants, TLC Engineering Solutions,
+    Sargent & Lundy, Electric Power Engineers, Mitsubishi Power Americas, Dominion Energy,
+    North Carolina's Electric Cooperatives, Lansing Board of Water & Light, NRG Energy, RWE, NAES,
+    Knobelsdorff, Gilbert Mechanical Contractors, McCarthy Building Companies, Reworld Waste,
+    Charter Steel, Nucor Corporation, Optimus Steel, Waupaca Foundry, Georgia-Pacific, Dyno Nobel,
+    Centrus Energy, Urenco, Zekelman Industries, Yancey Bros., Ferrovias, EXP, TLC, Hitachi Energy,
+  ]
 
 # Only consider jobs posted within this many hours. Each email still only contains jobs
 # not emailed before, and each run also looks back past the previous run, so this only

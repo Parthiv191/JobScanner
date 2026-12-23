@@ -51,8 +51,8 @@ def _pay(m: Match) -> str:
 
 
 def _tags(m: Match) -> list[tuple[str, bool]]:
-    """Why it matched (plus pay, always), as (label, highlighted) pairs."""
-    tags = []
+    """Role track, why it matched (plus pay, always), as (label, highlighted) pairs."""
+    tags = [(m.track, False)] if m.track else []
     if m.priority:
         tags.append(("★ Top company", True))
     tags.append((_pay(m), False))

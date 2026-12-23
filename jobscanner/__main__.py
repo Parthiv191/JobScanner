@@ -168,9 +168,10 @@ def run(
 
 
 def is_urgent(m: Match, cfg) -> bool:
-    """Worth an email right away: a top company, or pay at or above your bar."""
+    """Worth an email right away: an urgent role track, a top company, or pay at or above your bar."""
     bar = cfg.criteria.min_hourly_pay
-    return m.priority is not None or (bar is not None and m.hourly is not None and m.hourly >= bar)
+    tracks = cfg.criteria.tracks
+    return (bool(tracks) and tracks[m.tier].urgent) or m.priority is not None or (bar is not None and m.hourly is not None and m.hourly >= bar)
 
 
 def _fetch_all(session, specs, available, since, now) -> dict[str, list[source.Posting] | Exception]:
