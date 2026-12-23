@@ -33,6 +33,10 @@ def name_of(title):
     ("Power Electronics Intern", "Power electronics & batteries"),
     ("Electrical Engineering Intern (Summer 2027)", "Hardware & electronics"),
     ("RF Engineering Intern", "Hardware & electronics"),
+    ("Substation Electrical Engineering Intern", "Hardware & electronics"),  # utility roles are kept, ranked last
+    ("Power Distribution Engineering Intern", "Hardware & electronics"),
+    ("Electrical Engineering Intern - Construction", "Hardware & electronics"),
+    ("Controls Engineer Intern", "Hardware & electronics"),
     ("Software Engineer Intern", None),
     ("Public Policy Intern", None),                       # "ic" inside a word
     ("Performance Engineering Intern", None),             # "rf" inside a word
@@ -45,9 +49,8 @@ def test_title_maps_to_first_matching_track(title, track):
 
 
 @pytest.mark.parametrize("title", [
-    "Substation Electrical Engineering Intern",
-    "Power Distribution Engineering Intern",
-    "Electrical Engineering Intern - Construction",
+    "Civil Engineering Intern - Electrical",
+    "Electrical Technician Intern (Associate's Degree Only)",
     "Validation Engineering Co-op",
     "Mechanical Engineer Intern - Electronics Cooling",
     "Software Validation Intern",

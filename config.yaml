@@ -59,6 +59,8 @@ tracks:
       electrical test, avionics, mechatronics, dsp, signal processing, sensor,
       # title alone can't tell a chip company's product/applications engineer from anyone else's
       product engineer, applications engineer, application engineer,
+      # power systems, utilities and controls
+      substation, power system, power distribution, power plant, power delivery, power engineer, integration and test, integration & test, systems integration, integrated testing, power grid, protection & control, p&c, grid, controls engineer, controls intern, instrumentation,
     ]
 
 # Titles with any of these words are dropped, even when a track matches.
@@ -77,11 +79,8 @@ title_exclude: [
   flight test, propulsion test, gas turbine,
   # one-offs seen in real postings
   model validation, middleware, ai product, ai application, electronic data,
-  # utilities, construction and facilities
-  substation, transmission, distribution, power generation, generation facility, power plant,
-  utility, utilities, " mep", building, construction, project engineer, field engineer, field service,
-  technician, associate's degree, associate degree, mba, structural, civil, hvac, facilities,
-  mission critical, commissioning,
+  # not open to a bachelor's student, or not electrical
+  technician, associate's degree, associate degree, mba, structural, civil, hvac,
   # plant, quality, mechanical and materials roles
   manufacturing engineer, quality engineer, process engineer, optical engineer, optics, metrology,
   materials, chemical, mechanical engineer, mechanical engineering intern, sales engineer,
@@ -91,11 +90,7 @@ title_exclude: [
   vehicle validation, durability, infotainment, assay, model risk, verification and validation,
   software application, test automation engineer, test automation intern, test automation specialist, automation test,
   software & systems testing,
-  # utility, plant and process work that says "electrical" or "power"
-  power system, power grid, power delivery, power station, power intern, hydropower, thermal power, gas power,
-  arc flash, short circuit, instrumentation, controls engineer, electrical maintenance, maintenance,
-  plumbing, wastewater, lighting, powertrain, site coordinator, process development, " etch",
-  battery manufacturing, process integration,
+  plumbing, wastewater, site coordinator, process development, " etch",
 ]
 
 # Check top companies' own career sites too: jobs appear there before aggregators copy
@@ -173,21 +168,7 @@ eligibility:
   graduation: 2028-05     # your graduation (YYYY-MM): skips roles for other grad classes
   skip_phd_only: true
   # Postings from these companies are dropped (same name matching as priority_companies).
-  exclude_companies: [
-    AECOM, Burns & McDonnell, Black & Veatch, WSP, Salas O'Brien, Legence, Egan Company, Constellation,
-    Brown and Caldwell, Enercon, Enercon Services, Ampirical, Eversource Energy, Port Authority NY NJ,
-    Austin Brockenbrough & Associates, Audubon Companies, Ace Electric, Civil Science,
-    # more consultancies, contractors and utilities seen in the audit
-    Arup, HDR, Arcadis, Kiewit, TRC Companies, Hargrove Engineers & Constructors, Mason & Hanger, ITAC,
-    Nexus Engineering Group, Tampa Electric, GE Vernova, Hatch, Gradiant, Haag, Bluecrest Partners,
-    McClure Company, McKim & Creed, Ciorba Group, Leo A Daly, EDG, Ardurra, Westinghouse Electric Company,
-    Zachry Group, Smith Seckman Reid, SSOE Group, Stanley Consultants, TLC Engineering Solutions,
-    Sargent & Lundy, Electric Power Engineers, Mitsubishi Power Americas, Dominion Energy,
-    North Carolina's Electric Cooperatives, Lansing Board of Water & Light, NRG Energy, RWE, NAES,
-    Knobelsdorff, Gilbert Mechanical Contractors, McCarthy Building Companies, Reworld Waste,
-    Charter Steel, Nucor Corporation, Optimus Steel, Waupaca Foundry, Georgia-Pacific, Dyno Nobel,
-    Centrus Energy, Urenco, Zekelman Industries, Yancey Bros., Ferrovias, EXP, TLC, Hitachi Energy,
-  ]
+  exclude_companies: []   # companies whose jobs you never want, e.g. [Acme Corp]
 
 # Only consider jobs posted within this many hours. Each email still only contains jobs
 # not emailed before, and each run also looks back past the previous run, so this only

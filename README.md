@@ -21,8 +21,9 @@ FPGA interns). Each title is sorted into a role track, best first:
 5. Power electronics & batteries
 6. Hardware & electronics
 
-A title that fits no track is skipped, and so are facilities, utility, construction and other
-off-target roles. A posting then qualifies if it meets any one of these:
+A title that fits no track is skipped, and so are non-electrical roles (software, business,
+mechanical, civil, optics). Utility, power-systems and controls roles are kept, in the last track.
+A posting then qualifies if it meets any one of these:
 
 - pays **≥ $28/hr**
 - is anywhere in the US
