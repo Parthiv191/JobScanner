@@ -85,10 +85,12 @@ class Posting:
         jobs under a new link, so a job counts as seen if either key has been seen.
         """
         fingerprint = "|".join(" ".join(x.lower().split()) for x in (self.company, self.title))
+        # Lists punctuate the same title differently ("Intern - R&D" vs "Intern, R&D").
+        loose = "~" + "|".join(" ".join(re.findall(r"[a-z0-9&+#]+", x.lower())) for x in (self.company, self.title))
         if not self.apply_url:
-            return (fingerprint,)
+            return (fingerprint, loose)
         u = urlsplit(self.apply_url)
-        return (f"{u.netloc.lower()}{u.path.rstrip('/')}", fingerprint)
+        return (f"{u.netloc.lower()}{u.path.rstrip('/')}", fingerprint, loose)
 
 
 def new_session() -> requests.Session:
