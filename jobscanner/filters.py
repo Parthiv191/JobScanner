@@ -297,6 +297,9 @@ def track_of(title: str, tracks: list[Track]) -> int | None:
 class Criteria:
     min_hourly_pay: float | None = None
     locations: list[str] = field(default_factory=list)
+    # Places you'd most like to work: matches there get their own email section and go out right away.
+    # Never relaxes a filter.
+    local: list[str] = field(default_factory=list)
     large_company_min_size: int | None = None
     priority_companies: list[str] = field(default_factory=list)
     match: str = "any"
@@ -325,6 +328,7 @@ class Match:
     lack: list[str] = field(default_factory=list)  # ... and that you don't
     track: str = ""  # the role track its title fell in
     tier: int = 0    # that track's position, 0 best
+    local: bool = False  # posted in one of your `local` places
 
 
 def anywhere(p: Posting) -> bool:
@@ -371,7 +375,8 @@ def evaluate(p: Posting, c: Criteria) -> Match | None:
     reasons.append(pretty_location(p.location) or "location unknown")
     have, lack = c.skills.find(f"{p.title}\n{p.qualifications}\n{p.description}")
     return Match(p, hourly, area, priority, size, reasons, requirement_flags(p), have, lack,
-                 c.tracks[tier].name if c.tracks else "", tier)
+                 c.tracks[tier].name if c.tracks else "", tier,
+                 local=bool(c.local) and location_match(p.location, c.local) is not None)
 
 
 def rank(matches: list[Match]) -> list[Match]:

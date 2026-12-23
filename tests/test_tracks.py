@@ -119,3 +119,65 @@ def test_email_shows_track_label():
     _, text, html = render([m])
     assert "Chip design &amp; verification" in html
     assert "Chip design & verification" in text
+
+
+LOCAL_CRIT = replace(CRIT, min_hourly_pay=None, locations=["TX", "CT", "MA", "NC"], local=["CT", "MA", "NC"], tracks=TRACKS)
+PLACES = LOCAL_CRIT.local
+
+
+def _local_email(*specs, digest=False):
+    ms = [evaluate(posting(row_id=str(i), company=co, title="ASIC Design Intern", location=loc), LOCAL_CRIT)
+          for i, (co, loc) in enumerate(specs)]
+    return ms, render(ms, local=PLACES, digest=digest)
+
+
+def test_local_postings_are_marked_and_lead_the_email():
+    ms, (subject, text, html) = _local_email(
+        ("Texas Co", "Austin, TX, United States"), ("Nutmeg Labs", "Hartford, CT, United States"),
+        ("Tarheel Chips", "Raleigh, NC, United States"))
+    assert [m.local for m in ms] == [False, True, True]
+    for body in (text, html):
+        assert "Local · CT · MA · NC" in body and "Everywhere else" in body
+        low = body.lower()
+        local_at, rest_at = body.index("Local · CT"), body.index("Everywhere else")
+        assert local_at < rest_at
+        assert local_at < low.index("nutmeg labs", local_at) < low.index("tarheel chips", local_at) < rest_at
+        assert rest_at < low.index("texas co", rest_at)
+    assert "(2 local)" in subject
+
+
+def test_digest_subject_keeps_the_local_count():
+    _, (subject, _, _) = _local_email(("Nutmeg Labs", "Hartford, CT, United States"), digest=True)
+    assert subject.startswith("☀️ Daily digest: 1 more internship (1 local)")
+
+
+def test_no_heading_without_local_matches():
+    _, (subject, text, html) = _local_email(("Texas Co", "Austin, TX, United States"))
+    assert "local" not in subject.lower()
+    for body in (text, html):
+        assert "Local" not in body and "Everywhere else" not in body
+
+
+def test_all_local_has_no_everywhere_else():
+    _, (_, text, html) = _local_email(("Nutmeg Labs", "Boston, MA, United States"))
+    assert "Local · CT · MA · NC" in text and "Everywhere else" not in text + html
+
+
+def test_local_is_urgent_even_without_a_top_track_or_pay():
+    crit = replace(LOCAL_CRIT, tracks=[Track("Firmware", ["firmware"])])  # not an urgent track
+    cfg = type("Cfg", (), {"criteria": crit})()
+    near = evaluate(posting(company="Acme", title="Firmware Intern", location="Hartford, CT"), crit)
+    far = evaluate(posting(company="Acme", title="Firmware Intern", location="Austin, TX"), crit)
+    assert is_urgent(near, cfg) and not is_urgent(far, cfg)
+
+
+def test_local_does_not_let_trackless_or_excluded_titles_through():
+    where = "Hartford, CT, United States"
+    assert evaluate(posting(title="Marketing Intern", location=where), LOCAL_CRIT) is None
+    assert not CFG.lists[0].wants("Civil Engineering Intern - Electrical")  # title excludes run before evaluate
+    assert evaluate(posting(company="AECOM", title="Electrical Engineering Intern", location=where),
+                    replace(LOCAL_CRIT, exclude_companies=["AECOM"])) is None
+
+
+def test_default_config_lists_ct_ma_nc_as_local():
+    assert CFG.criteria.local == ["CT", "MA", "NC"]

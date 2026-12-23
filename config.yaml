@@ -206,6 +206,10 @@ criteria:
     AL, AK, AZ, AR, CA, CO, DE, DC, FL, GA, HI, ID, IL, IN, IA, KS, KY, LA, ME, MD, MA, MI, MN, MS,
     MO, MT, NE, NV, NH, NJ, NM, NY, NC, ND, OH, OK, OR, PA, RI, SC, SD, TN, TX, UT, VT, VA, WA, WV, WI, WY,
   ]
+  # Where you'd most like to work (same syntax as `locations`). Matches here get their own
+  # "Local" section at the top of the email and are sent right away. Never loosens a filter:
+  # the role track, excludes and eligibility still apply. Small local companies are fine.
+  local: [CT, MA, NC]
   # Top-company and large-company matches must also be in `locations` (or remote / no city
   # given). Matches on pay alone can be anywhere.
   company_needs_location: true

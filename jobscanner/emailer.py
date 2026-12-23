@@ -88,25 +88,46 @@ def _timing(p) -> str:
     return " · ".join(x for x in (start and f"Starts {start}", grad and f"For {grad} grads") if x)
 
 
+def _local_label(places: list[str]) -> str:
+    return " · ".join(["Local", *places])
+
+
+def _sections(matches: list[Match], places: list[str]) -> list[tuple[str, list[Match]]]:
+    """Local matches first under their own heading, the rest after; one headless group if none are local."""
+    near = [m for m in matches if m.local]
+    if not near:
+        return [("", matches)]
+    rest = [m for m in matches if not m.local]
+    return [(_local_label(places), near)] + ([("Everywhere else", rest)] if rest else [])
+
+
 def _subject(matches: list[Match]) -> str:
     companies = list(dict.fromkeys(m.posting.company for m in matches))
     names = ", ".join(companies[:3]) + ("…" if len(companies) > 3 else "")
     noun = "internship" if len(matches) == 1 else "internships"
-    return f"🎯 {len(matches)} new {noun} — {names}"
+    near = sum(m.local for m in matches)
+    count = f" ({near} local)" if near else ""
+    return f"🎯 {len(matches)} new {noun}{count} — {names}"
 
 
-def _text(matches: list[Match], now: datetime, links=None) -> str:
+def _text(matches: list[Match], now: datetime, links=None, local=()) -> str:
     parts = []
-    for m in matches:
-        p = m.posting
-        facts = " · ".join(x for x in (pretty_location(p.location), _pay(m), p.work_model, f"posted {_age(m, now)}",
-                                         _timing(p), _via(p)) if x)
-        why = ", ".join(label for label, _ in _tags(m))
-        track = (links or (lambda _: None))(p)
-        mark = f"Mark applied: {track['applied']}\nNot interested: {track['skip']}\n" if track else ""
-        skills = f"Skills: {_skills_text(m)}\n" if _skills_text(m) else ""
-        parts.append(f"{p.company.upper()}\n{p.title}\n{facts}\nWhy: {why}\n{skills}Apply: {p.apply_url}\n{mark}")
+    for heading, group in _sections(matches, local):
+        if heading:
+            parts.append(f"=== {heading} ({len(group)}) ===\n")
+        parts += [_text_entry(m, now, links) for m in group]
     return "\n".join(parts)
+
+
+def _text_entry(m: Match, now: datetime, links) -> str:
+    p = m.posting
+    facts = " · ".join(x for x in (pretty_location(p.location), _pay(m), p.work_model, f"posted {_age(m, now)}",
+                                     _timing(p), _via(p)) if x)
+    why = ", ".join(label for label, _ in _tags(m))
+    track = (links or (lambda _: None))(p)
+    mark = f"Mark applied: {track['applied']}\nNot interested: {track['skip']}\n" if track else ""
+    skills = f"Skills: {_skills_text(m)}\n" if _skills_text(m) else ""
+    return f"{p.company.upper()}\n{p.title}\n{facts}\nWhy: {why}\n{skills}Apply: {p.apply_url}\n{mark}"
 
 
 def _via(p) -> str:
@@ -208,7 +229,23 @@ def _page(now: datetime, preheader: str, headline: str, sub: str, body: str, leg
 </body></html>"""
 
 
-def _html(matches: list[Match], now: datetime, check_every: int, links=None, digest: bool = False) -> str:
+def _heading_row(label: str, count: int, first: bool) -> str:
+    return (f'<tr><td style="padding:{0 if first else 10}px 2px 10px;font:600 13px/1.4 {SANS};color:{TEXT};'
+            f'letter-spacing:0.3px;text-transform:uppercase">{html.escape(label)} '
+            f'<span style="color:{FAINT}">{count}</span></td></tr>')
+
+
+def _body(matches: list[Match], now: datetime, links, places: list[str]) -> str:
+    rows = []
+    for i, (heading, group) in enumerate(_sections(matches, places)):
+        if heading:
+            rows.append(_heading_row(heading, len(group), i == 0))
+        rows += [_event(m, now, links) for m in group]
+    return "".join(rows)
+
+
+def _html(matches: list[Match], now: datetime, check_every: int, links=None, digest: bool = False,
+          local=()) -> str:
     noun = "internship" if len(matches) == 1 else "internships"
     return _page(
         now,
@@ -216,20 +253,21 @@ def _html(matches: list[Match], now: datetime, check_every: int, links=None, dig
         headline=f"{len(matches)} more {noun}" if digest else f"{len(matches)} new {noun}",
         sub=("Today's digest: matches that weren't urgent enough to send right away · best first" if digest
              else "Posted since your last check · best first"),
-        body="".join(_event(m, now, links) for m in matches),
+        body=_body(matches, now, links, local),
         legend=True,
         check_every=check_every,
     )
 
 
 def render(matches: list[Match], now: datetime | None = None, check_every: int = 60, links=None,
-           digest: bool = False) -> tuple[str, str, str]:
-    """The job email. ``links(posting)`` gives tracker links; ``digest`` words it as the daily digest."""
+           digest: bool = False, local=()) -> tuple[str, str, str]:
+    """The job email. ``links(posting)`` gives tracker links; ``digest`` words it as the daily digest;
+    ``local`` names the places whose matches get their own section first."""
     now = now or datetime.now(timezone.utc)
     subject = _subject(matches)
     if digest:
         subject = "☀️ Daily digest: " + subject.removeprefix("🎯 ").replace(" new ", " more ", 1)
-    return subject, _text(matches, now, links), _html(matches, now, check_every, links, digest)
+    return subject, _text(matches, now, links, local), _html(matches, now, check_every, links, digest, local)
 
 
 EMPTY_HEADLINE = "Hi, nothing has been posted!"

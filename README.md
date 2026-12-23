@@ -7,7 +7,8 @@ about 50 top companies' own career sites. It runs free on GitHub Actions, so not
 Every 30 minutes (or however often you schedule it) it checks the lists you choose. It emails **every** newly posted internship
 that matches your rules, ranked best-first. Top matches arrive right away and the rest
 can wait for one morning digest. If nothing new matches, it sends no email.
-It never sends the same posting twice.
+It never sends the same posting twice. Postings in your `local` places (CT, MA and NC by default)
+get their own section at the top of the email and are never held for the digest.
 
 The default [`config.yaml`](config.yaml) watches **electrical and computer engineering**
 roles on intern-list, the SimplifyJobs and vanshb03 Summer 2027 lists, and 52 company career
@@ -204,6 +205,10 @@ criteria:
   (`"Denver, CO"`). Metros include their suburbs, e.g. Sunnyvale counts as Bay Area and
   McLean, VA counts as DC. The suburb lists are `METROS` in
   [`jobscanner/filters.py`](jobscanner/filters.py). "Remote, United States" doesn't count.
+- **`local`**: places you'd most like to work, in the same syntax as `locations`. Matches there
+  get a "Local · CT · MA · NC" section above everything else in the email, with the count in
+  the subject, and are sent right away. It only groups and prioritizes: role tracks, excludes
+  and eligibility still apply, so a local posting outside your tracks is still dropped.
 - **`priority_companies`**: ranked first, and they always count as large companies.
   Matching tolerates suffixes like "Inc." or "Corporation", but "Apple Bank" won't
   match "Apple".

@@ -83,6 +83,7 @@ def load_config(path: str | Path) -> Config:
     criteria = Criteria(
         min_hourly_pay=crit.get("min_hourly_pay"),
         locations=[str(s) for s in crit.get("locations") or []],
+        local=[str(s) for s in crit.get("local") or []],
         large_company_min_size=crit.get("large_company_min_size"),
         # Every company whose career site you watch is a top company too.
         priority_companies=list(dict.fromkeys([str(s) for s in crit.get("priority_companies") or []]
