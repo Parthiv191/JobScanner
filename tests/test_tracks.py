@@ -27,7 +27,7 @@ def name_of(title):
     ("Design Verification Intern, BS - Summer 2027", "Chip design & verification"),
     ("Intern - HBM Design Architecture", "Chip design & verification"),
     ("Post-Silicon Validation Intern", "Silicon test & validation"),
-    ("Applications Engineer Intern", "Silicon test & validation"),
+    ("Applications Engineer Intern", "Hardware & electronics"),
     ("FPGA Engineer Intern", "FPGA & digital hardware"),
     ("Embedded Software Engineer Intern", "Embedded & firmware"),
     ("Power Electronics Intern", "Power electronics & batteries"),

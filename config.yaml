@@ -38,8 +38,7 @@ tracks:
     words: [
       post-silicon, post silicon, silicon validation, silicon, device characterization, hardware characterization,
       electrical characterization, design evaluation, validation, verification, failure analysis,
-      " ic test", " ic validation", " ate ", " ate/", bring-up, bringup, semiconductor, product engineer,
-      applications engineer, application engineer, hardware validation, electrical validation,
+      " ic test", " ic validation", " ate ", " ate/", bring-up, bringup, semiconductor, hardware validation, electrical validation,
       test structure, photonics validation,
     ]
   - name: FPGA & digital hardware
@@ -55,6 +54,8 @@ tracks:
       electrical engineering, electronics, electronic, computer engineer, pcb, printed circuit, "rf ", " rf", "rf/",
       rf hardware, microwave, antenna, radar, test engineer, test engineering, hardware test, electrical design,
       electrical test, avionics, mechatronics, dsp, signal processing, sensor,
+      # title alone can't tell a chip company's product/applications engineer from anyone else's
+      product engineer, applications engineer, application engineer,
     ]
 
 # Titles with any of these words are dropped, even when a track matches.
