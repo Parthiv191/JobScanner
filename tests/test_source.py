@@ -106,6 +106,15 @@ def test_job_keys_ignore_tracking_query():
     a = posting(list_key="cs", apply_url="https://jobright.ai/jobs/info/abc?utm_campaign=Cyber Security")
     b = posting(list_key="eng", apply_url="https://jobright.ai/jobs/info/abc?utm_campaign=Engineering")
     assert a.job_keys == b.job_keys
-    assert a.job_keys == ("jobright.ai/jobs/info/abc", "acme|security intern")
+    assert a.job_keys == ("jobright.ai/jobs/info/abc", "acme|security intern", "~acme|security intern")
     c = posting(apply_url="", company="Acme", title="Intern  ", location="Austin, TX")
-    assert c.job_keys == ("acme|intern",)
+    assert c.job_keys == ("acme|intern", "~acme|intern")
+
+
+def test_same_job_punctuated_differently_shares_a_key():
+    from jobscanner.source import Posting
+    common = dict(list_key="x", row_id="1", location="Raleigh, NC", salary="", size=None, date="", work_model=None,
+                  company="Baxter International")
+    a = Posting(title="Embedded Software Intern - R&D", apply_url="https://a.example/1", **common)
+    b = Posting(title="Embedded Software Intern, R&D", apply_url="https://b.example/2", **common)
+    assert set(a.job_keys) & set(b.job_keys)

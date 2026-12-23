@@ -280,9 +280,26 @@ def requirement_flags(p: Posting) -> list[str]:
 
 
 @dataclass
+class Track:
+    """A kind of role you want. Tracks are listed best first; a title belongs to the first one it matches."""
+    name: str
+    words: list[str] = field(default_factory=list)
+    urgent: bool = False
+
+
+def track_of(title: str, tracks: list[Track]) -> int | None:
+    """Index of the first track with a word in the title (0 is best), or None."""
+    t = title.lower()
+    return next((i for i, tr in enumerate(tracks) if any(w.lower() in t for w in tr.words)), None)
+
+
+@dataclass
 class Criteria:
     min_hourly_pay: float | None = None
     locations: list[str] = field(default_factory=list)
+    # Places you'd most like to work: matches there get their own email section and go out right away.
+    # Never relaxes a filter.
+    local: list[str] = field(default_factory=list)
     large_company_min_size: int | None = None
     priority_companies: list[str] = field(default_factory=list)
     match: str = "any"
@@ -293,6 +310,9 @@ class Criteria:
     company_needs_location: bool = False
     # Skills to point out in each posting (only highlighted; never filters).
     skills: Skills = field(default_factory=Skills)
+    # Role tracks (best first) and companies to drop outright. No tracks means any title passes.
+    tracks: list[Track] = field(default_factory=list)
+    exclude_companies: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -306,6 +326,9 @@ class Match:
     flags: list[str] = field(default_factory=list)
     have: list[str] = field(default_factory=list)  # skills it mentions that you have
     lack: list[str] = field(default_factory=list)  # ... and that you don't
+    track: str = ""  # the role track its title fell in
+    tier: int = 0    # that track's position, 0 best
+    local: bool = False  # posted in one of your `local` places
 
 
 def anywhere(p: Posting) -> bool:
@@ -322,7 +345,10 @@ def eligible(p: Posting, c: Criteria) -> bool:
 
 
 def evaluate(p: Posting, c: Criteria) -> Match | None:
-    if not eligible(p, c):
+    if not eligible(p, c) or priority_match(p.company, c.exclude_companies):
+        return None
+    tier = track_of(p.title, c.tracks) if c.tracks else 0
+    if tier is None:
         return None
     hourly = parse_hourly(p.salary)
     area = location_match(p.location, c.locations) if c.locations else None
@@ -348,13 +374,16 @@ def evaluate(p: Posting, c: Criteria) -> Match | None:
         reasons.append(f"${hourly:g}/hr")
     reasons.append(pretty_location(p.location) or "location unknown")
     have, lack = c.skills.find(f"{p.title}\n{p.qualifications}\n{p.description}")
-    return Match(p, hourly, area, priority, size, reasons, requirement_flags(p), have, lack)
+    return Match(p, hourly, area, priority, size, reasons, requirement_flags(p), have, lack,
+                 c.tracks[tier].name if c.tracks else "", tier,
+                 local=bool(c.local) and location_match(p.location, c.local) is not None)
 
 
 def rank(matches: list[Match]) -> list[Match]:
-    """Priority company, then pay (unknown last), then location, size, newest."""
+    """Role track, then priority company, then pay (unknown last), then location, size, newest."""
     def key(m: Match):
         return (
+            m.tier,
             m.priority is None,
             m.hourly is None,
             -(m.hourly or 0),

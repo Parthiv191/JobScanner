@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-from .filters import Criteria, parse_month
+from .filters import Criteria, Track, parse_month, track_of
 from .skills import Skills, skill
 
 BUILTIN_CAREERS = ("amazon", "google", "apple")  # sites.BUILTIN
@@ -29,6 +29,7 @@ class ListSpec:
     ashby: str | None = None      # ... or its Ashby board name
     oracle: str | None = None     # ... or its Oracle Recruiting careers URL
     careers: str | None = None    # ... or a built-in site: amazon, google, apple
+    tracks: list[Track] = field(default_factory=list)  # shared role tracks: a title needs one (none listed = any)
 
     @property
     def is_site(self) -> bool:
@@ -40,7 +41,9 @@ class ListSpec:
             return False
         if self.title_include and not any(w.lower() in t for w in self.title_include):
             return False
-        return not any(w.lower() in t for w in self.title_exclude)
+        if any(w.lower() in t for w in self.title_exclude):
+            return False
+        return not self.tracks or track_of(title, self.tracks) is not None
 
 
 @dataclass
@@ -56,6 +59,8 @@ class Config:
 
 def load_config(path: str | Path) -> Config:
     raw = yaml.safe_load(Path(path).read_text()) or {}
+    tracks = _tracks(path, raw.get("tracks") or [])
+    title_exclude = [str(w) for w in raw.get("title_exclude") or []]
     lists = [ListSpec(**item) if isinstance(item, dict) else ListSpec(key=str(item)) for item in raw.get("lists") or []]
     if not lists:
         raise ValueError(f"{path}: 'lists' must name at least one intern-list.com list")
@@ -64,6 +69,9 @@ def load_config(path: str | Path) -> Config:
         raise ValueError(f"{path}: 'match' must be 'any' or 'all', got {match!r}")
     site_specs = _company_sites(path, raw.get("company_sites") or {})
     lists += site_specs
+    for spec in lists:
+        spec.tracks = tracks
+        spec.title_exclude = spec.title_exclude + title_exclude
     elig = raw.get("eligibility") or {}
     graduation = None
     if elig.get("graduation"):
@@ -75,6 +83,7 @@ def load_config(path: str | Path) -> Config:
     criteria = Criteria(
         min_hourly_pay=crit.get("min_hourly_pay"),
         locations=[str(s) for s in crit.get("locations") or []],
+        local=[str(s) for s in crit.get("local") or []],
         large_company_min_size=crit.get("large_company_min_size"),
         # Every company whose career site you watch is a top company too.
         priority_companies=list(dict.fromkeys([str(s) for s in crit.get("priority_companies") or []]
@@ -84,6 +93,8 @@ def load_config(path: str | Path) -> Config:
         skip_phd_only=bool(elig.get("skip_phd_only", False)),
         company_needs_location=bool(crit.get("company_needs_location", False)),
         skills=_skills(path, raw.get("skills") or {}),
+        tracks=tracks,
+        exclude_companies=[str(s) for s in elig.get("exclude_companies") or []],
     )
     max_age = raw.get("max_age_hours", 24)
     if not isinstance(max_age, (int, float)) or max_age <= 0:
@@ -105,6 +116,16 @@ def load_config(path: str | Path) -> Config:
     return Config(lists=lists, criteria=criteria, max_age_hours=float(max_age),
                   empty_email_every_hours=float(every) if every else None, quiet_hours=quiet,
                   check_every_minutes=check_every, digest_hour=digest)
+
+
+def _tracks(path, section: list) -> list[Track]:
+    """``tracks: [{name, words, urgent}]``, best first."""
+    out = []
+    for t in section:
+        if not isinstance(t, dict) or not t.get("name") or not t.get("words"):
+            raise ValueError(f"{path}: each track needs a name and words: {t!r}")
+        out.append(Track(str(t["name"]), [str(w) for w in t["words"]], bool(t.get("urgent", False))))
+    return out
 
 
 def _skills(path, section: dict) -> Skills:

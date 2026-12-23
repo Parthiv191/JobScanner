@@ -115,7 +115,8 @@ def run(
 
     emailed_now = False
     if urgent:
-        subject, text, html_body = emailer.render(urgent, now=now, check_every=cfg.check_every_minutes, links=tracker.links)
+        subject, text, html_body = emailer.render(urgent, now=now, check_every=cfg.check_every_minutes, links=tracker.links,
+                                                  local=cfg.criteria.local)
         deliver(f"[Test] {subject}" if test else subject, text, html_body, f"{len(urgent)} postings")
         emailed_now = True
     # The digest covers what was queued before this run; this run's go in the next one.
@@ -124,7 +125,7 @@ def run(
         queued = rank([m for p in state.pending if not marks.hides(p) and (m := evaluate(p, cfg.criteria))])
         if queued:
             subject, text, html_body = emailer.render(queued, now=now, check_every=cfg.check_every_minutes,
-                                                      links=tracker.links, digest=True)
+                                                      links=tracker.links, digest=True, local=cfg.criteria.local)
             deliver(subject, text, html_body, f"the daily digest of {len(queued)} postings")
             emailed_now = True
         state.pending, state.last_digest_on = [], today.date().isoformat()
@@ -168,9 +169,10 @@ def run(
 
 
 def is_urgent(m: Match, cfg) -> bool:
-    """Worth an email right away: a top company, or pay at or above your bar."""
+    """Worth an email right away: a local posting, an urgent role track, a top company, or pay at or above your bar."""
     bar = cfg.criteria.min_hourly_pay
-    return m.priority is not None or (bar is not None and m.hourly is not None and m.hourly >= bar)
+    tracks = cfg.criteria.tracks
+    return m.local or (bool(tracks) and tracks[m.tier].urgent) or m.priority is not None or (bar is not None and m.hourly is not None and m.hourly >= bar)
 
 
 def _fetch_all(session, specs, available, since, now) -> dict[str, list[source.Posting] | Exception]:

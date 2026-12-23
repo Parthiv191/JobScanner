@@ -6,70 +6,98 @@
 #   (run `python -m jobscanner --show-lists` to see them all; there's no separate
 #   electrical or hardware list, so EE roles come from eng, plus swe's embedded/firmware ones)
 # Jobs come from jobright.ai, which powers the site's job tables.
-# Optional per list: title_include (keep only titles containing any of these)
-# and title_exclude (drop titles containing any of these). Case-insensitive.
-#
-# Words match anywhere in the title, even inside other words: "ic" would match
-# "electrical" and "public", "rf" would match "performance". So short terms are written
-# as phrases ("ic design") or with a space on one side ("rf ", " rf"), which needs quotes.
-# An exclude always wins over an include.
-
+# Titles are filtered and ranked by the `tracks` and `title_exclude` sections below.
 lists:
   - key: eng
-    # The EE words, shared by every list below (&ee_words names the list; *ee_words reuses it).
-    title_include: &ee_words [
-      # electrical and electronics in general
-      electric, electronic, hardware, " hw", "hw/", computer engineer,
-      # analog, mixed-signal, power
-      analog, mixed-signal, signal, power, pmic, battery, motor control,
-      # chips
-      circuit, silicon, semiconductor, ic design, ic layout, ic test, ic validation, ic verification,
-      analog ic, power ic, rfic, asic, vlsi, fpga, "rtl ", " rtl", soc design, soc engineer, physical design,
-      digital design, soft ip, pmu, dram, hbm, gpu architecture, computer architecture,
-      # RF and signals
-      "rf ", " rf", "rf/", microwave, antenna, radar, dsp,
-      # board level
-      pcb, layout, embedded, firmware,
-      # test, validation, product and applications engineering
-      verification, validation, characterization, design evaluation, test, failure analysis,
-      applications engineer, application engineer, product engineer,
-      # adjacent hardware
-      photonic, optical, sensor, microsystems, microfabrication, avionics, mechatronics,
-    ]
-    title_exclude: &not_ee [
-      # software, data and business roles
-      frontend, front end, front-end, backend, back end, back-end, full stack, full-stack, fullstack,
-      data scientist, data science, data analyst, data engineer, systems administrator,
-      marketing, sales, finance, financial, accounting, cybersecurity, cyber security,
-      # software QA and test software (hardware test stays: "Hardware/Software Testing" passes)
-      software test intern, software testing engineer, software qa, qa, engineer in test, test software,
-      # not intern-level ("senior" alone would drop "Senior Technical Intern - Firmware")
-      senior engineer, staff engineer, manager, research scientist,
-      # "power", "test" and "sensor" in non-EE titles
-      power bi, powerbi, powerapps, power apps, power platform, power automate,
-      construction materials, materials testing, civil engineer, sensory,
-      flight test, propulsion test, gas turbine,
-      # one-offs seen in real postings
-      model validation, middleware, ai product, ai application, electronic data,
-    ]
   - key: swe
-    title_include: *ee_words
-    title_exclude: *not_ee
   # A community GitHub list of brand-name internships (any key name; `repo` makes it a
   # GitHub list). No pay or company size there, so these qualify by location or priority company.
   # Bump the repo name each season, e.g. Summer2028-Internships.
   - key: github
     repo: SimplifyJobs/Summer2027-Internships
-    title_include: *ee_words
-    title_exclude: *not_ee
+  # A second community list in the same format; it carries roles Simplify's list misses.
+  - key: github-vansh
+    repo: vanshb03/Summer2027-Internships
+
+# Role tracks, best first. A title needs a word from one of these or it's skipped, and
+# it belongs to the FIRST track that matches. Better tracks are emailed first, and tracks
+# marked urgent are emailed right away even when pay is unknown (others wait for the digest).
+# Words are case-insensitive and match anywhere in the title, even inside other words:
+# "ate" would match "graduate" and "asic" would match "basic". So short terms are written
+# as phrases ("ic design") or with a space on one side ("rf ", " rf"), which needs quotes.
+tracks:
+  - name: Chip design & verification
+    urgent: true
+    words: [
+      " asic", "asic ", "asic/", " rtl", "rtl ", "rtl/", vlsi, soc design, soc engineer, physical design,
+      design verification, verification engineer, digital design, digital ic, analog ic, analog design,
+      mixed-signal, mixed signal, " ic design", " ic layout", circuit design, integrated circuit, analog, cpu,
+      gpu architecture, computer architecture, silicon design, logic design, dft, design for test, standard cell,
+      rfic, memory design, sram, hbm, dram, pmu, layout design, analog layout, chip design,
+      hardware verification, digital verification, hardware & design verification, "digital intern",
+    ]
+  - name: Silicon test & validation
+    urgent: true
+    words: [
+      post-silicon, post silicon, silicon validation, silicon, device characterization, hardware characterization,
+      electrical characterization, design evaluation, validation, verification, failure analysis,
+      " ic test", " ic validation", " ate ", " ate/", bring-up, bringup, semiconductor, hardware validation, electrical validation,
+      test structure, photonics validation,
+    ]
+  - name: FPGA & digital hardware
+    words: [fpga, hdl, digital hardware, hardware design, signal integrity, power integrity, sipi]
+  - name: Embedded & firmware
+    words: [embedded, firmware, microcontroller, bsp, board support, device driver]
+  - name: Power electronics & batteries
+    words: [power electronics, battery, bms, inverter, motor control, pmic, dc-dc, dc/dc, power conversion, power management,
+      power solutions, motor drive, electric motor, electric machine, charging, electrification, high voltage]
+  - name: Hardware & electronics
+    words: [
+      hardware, electrical, wireless, radio frequency, testing engineer, test eng, hardware engineer, hardware engineering, hardware development, hardware intern, electrical engineer,
+      electrical engineering, electronics, electronic, computer engineer, pcb, printed circuit, "rf ", " rf", "rf/",
+      rf hardware, microwave, antenna, radar, test engineer, test engineering, hardware test, electrical design,
+      electrical test, avionics, mechatronics, dsp, signal processing, sensor,
+      # title alone can't tell a chip company's product/applications engineer from anyone else's
+      product engineer, applications engineer, application engineer,
+      # power systems, utilities and controls
+      substation, power system, power distribution, power plant, power delivery, power engineer, integration and test, integration & test, systems integration, integrated testing, power grid, protection & control, p&c, grid, controls engineer, controls intern, instrumentation,
+    ]
+
+# Titles with any of these words are dropped, even when a track matches.
+title_exclude: [
+  # software, data and business roles
+  frontend, front end, front-end, backend, back end, back-end, full stack, full-stack, fullstack,
+  data scientist, data science, data analyst, data engineer, systems administrator,
+  marketing, sales, finance, financial, accounting, cybersecurity, cyber security,
+  # software QA and test software (hardware test stays: "Hardware/Software Testing" passes)
+  software test intern, software testing engineer, software qa, qa, engineer in test, test software,
+  # not intern-level ("senior" alone would drop "Senior Technical Intern - Firmware")
+  senior engineer, staff engineer, manager, research scientist,
+  # "power", "test" and "sensor" in non-EE titles
+  power bi, powerbi, powerapps, power apps, power platform, power automate,
+  construction materials, materials testing, civil engineer, sensory,
+  flight test, propulsion test, gas turbine,
+  # one-offs seen in real postings
+  model validation, middleware, ai product, ai application, electronic data,
+  # not open to a bachelor's student, or not electrical
+  technician, associate's degree, associate degree, mba, structural, civil, hvac,
+  # plant, quality, mechanical and materials roles
+  manufacturing engineer, quality engineer, process engineer, optical engineer, optics, metrology,
+  materials, chemical, mechanical engineer, mechanical engineering intern, sales engineer,
+  validation co-op, validation engineering co-op, validation engineer co-op,
+  # software, vehicle and non-hardware validation, test automation
+  software validation, sw validation, computer systems validation, app validation, sap validation, quality validation,
+  vehicle validation, durability, infotainment, assay, model risk, verification and validation,
+  software application, test automation engineer, test automation intern, test automation specialist, automation test,
+  software & systems testing,
+  plumbing, wastewater, site coordinator, process development, " etch",
+]
 
 # Check top companies' own career sites too: jobs appear there before aggregators copy
 # them. Sites only say which day a job went up, so the first check of a new site just
-# records what's there; after that you get each new job. Every site uses these filters.
+# records what's there; after that you get each new job. Every site uses the tracks and title_exclude above, plus `title_require` here.
 company_sites:
   title_require: [intern, co-op]
-  title_include: *ee_words
-  title_exclude: *not_ee
   sites:
     - {company: Apple, careers: apple}
     - {company: NVIDIA, workday: "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite"}
@@ -79,15 +107,68 @@ company_sites:
     - {company: Northrop Grumman, workday: "https://ngc.wd1.myworkdayjobs.com/Northrop_Grumman_External_Site"}
     - {company: RTX, workday: "https://globalhr.wd5.myworkdayjobs.com/REC_RTX_Ext_Gateway"}  # Raytheon, Collins, Pratt & Whitney
     - {company: Draper, workday: "https://draper.wd5.myworkdayjobs.com/Draper_Careers"}
+    # --- Chips & EDA ---
+    - {company: Analog Devices, workday: "https://analogdevices.wd1.myworkdayjobs.com/External"}
+    - {company: Marvell, workday: "https://marvell.wd1.myworkdayjobs.com/MarvellCareers"}
+    - {company: Microchip, workday: "https://microchiphr.wd5.myworkdayjobs.com/External"}
+    - {company: NXP Semiconductors, workday: "https://nxp.myworkdayjobs.com/careers"}
+    - {company: Monolithic Power Systems, workday: "https://monolithicpower.wd12.myworkdayjobs.com/MPS_Careers"}
+    - {company: Cadence, workday: "https://cadence.wd1.myworkdayjobs.com/External_Careers"}
+    - {company: GlobalFoundries, workday: "https://globalfoundries.wd1.myworkdayjobs.com/External"}
+    - {company: Cirrus Logic, greenhouse: cirruslogic}        # EMPTY now (8 jobs)
+    - {company: Astera Labs, greenhouse: asteralabs}
+    - {company: Lightmatter, greenhouse: lightmatter}
+    - {company: SambaNova, greenhouse: sambanovasystems}
+    - {company: Cerebras, ashby: cerebras}                     # EMPTY now (108 jobs)
+    - {company: Tenstorrent, greenhouse: tenstorrent}          # EMPTY now (140 jobs)
+    - {company: Etched, ashby: etched}
+    # --- Chip equipment & test ---
+    - {company: KLA, workday: "https://kla.wd1.myworkdayjobs.com/Search"}
+    - {company: Applied Materials, workday: "https://amat.wd1.myworkdayjobs.com/External"}
+    # --- Hardware / robotics / EV ---
+    - {company: Neuralink, greenhouse: neuralink}
+    - {company: Lucid, greenhouse: lucidmotors}
+    - {company: Figure AI, greenhouse: figureai}
+    - {company: Boston Dynamics, workday: "https://bostondynamics.wd1.myworkdayjobs.com/Boston_Dynamics"}
+    - {company: Bloom Energy, workday: "https://bloomenergy.wd1.myworkdayjobs.com/BloomEnergyCareers"}
+    - {company: Waymo, greenhouse: waymo}
+    - {company: Zoox, lever: zoox}
+    - {company: Nuro, greenhouse: nuro}
+    - {company: Cisco, workday: "https://cisco.wd5.myworkdayjobs.com/Cisco_Careers"}
+    - {company: Hewlett Packard Enterprise, workday: "https://hpe.wd5.myworkdayjobs.com/Jobsathpe"}
+    - {company: Amazon, careers: amazon}
+    - {company: Google, careers: google}
+    # --- Space & defense ---
+    - {company: SpaceX, greenhouse: spacex}
+    - {company: Anduril Industries, greenhouse: andurilindustries}
+    - {company: Saronic, ashby: saronic}
+    - {company: Blue Origin, workday: "https://blueorigin.wd5.myworkdayjobs.com/BlueOrigin"}
+    - {company: Astranis, greenhouse: astranis}
+    - {company: Planet Labs, greenhouse: planetlabs}
+    - {company: Rocket Lab, greenhouse: rocketlab}
+    - {company: Relativity Space, greenhouse: relativity}     # EMPTY now (346 jobs)
+    - {company: Boeing, workday: "https://boeing.wd1.myworkdayjobs.com/EXTERNAL_CAREERS"}  # EMPTY now (keyword search, 100 jobs)
+    - {company: CACI, workday: "https://caci.wd1.myworkdayjobs.com/External"}
+    - {company: Aerospace Corporation, workday: "https://aero.wd5.myworkdayjobs.com/External"}
+    - {company: Leidos, workday: "https://leidos.wd5.myworkdayjobs.com/External"}
+    - {company: Booz Allen Hamilton, workday: "https://bah.wd1.myworkdayjobs.com/BAH_Jobs"}
+    # --- Trading FPGA ---
+    - {company: Jane Street, greenhouse: janestreet}           # EMPTY now (214 jobs)
+    - {company: Hudson River Trading, greenhouse: wehrtyou}
+    - {company: IMC, greenhouse: imc}
     # Not checkable directly (their job sites block automated requests, only load in a
-    # browser, or use a system without a public feed): Tesla, Lockheed Martin, AMD, Qualcomm
-    # and others. They're top companies below, so their jobs on intern-list.com and the
+    # browser, or use a system without a public feed): Tesla, Lockheed Martin, AMD, Qualcomm,
+    # Texas Instruments, Skyworks, Qorvo, Infineon, Teradyne, Keysight, Lattice, Western Digital,
+    # Arm and others. To add a company, put its entry in a file and run
+    # `python tools/probe_sites.py file.yaml` first: it says whether the board works. They're top companies below, so their jobs on intern-list.com and the
     # GitHub list still get the ★.
 
 # Skip jobs you can't take. These apply before the criteria below.
 eligibility:
   graduation: 2028-05     # your graduation (YYYY-MM): skips roles for other grad classes
   skip_phd_only: true
+  # Postings from these companies are dropped (same name matching as priority_companies).
+  exclude_companies: []   # companies whose jobs you never want, e.g. [Acme Corp]
 
 # Only consider jobs posted within this many hours. Each email still only contains jobs
 # not emailed before, and each run also looks back past the previous run, so this only
@@ -125,6 +206,10 @@ criteria:
     AL, AK, AZ, AR, CA, CO, DE, DC, FL, GA, HI, ID, IL, IN, IA, KS, KY, LA, ME, MD, MA, MI, MN, MS,
     MO, MT, NE, NV, NH, NJ, NM, NY, NC, ND, OH, OK, OR, PA, RI, SC, SD, TN, TX, UT, VT, VA, WA, WV, WI, WY,
   ]
+  # Where you'd most like to work (same syntax as `locations`). Matches here get their own
+  # "Local" section at the top of the email and are sent right away. Never loosens a filter:
+  # the role track, excludes and eligibility still apply. Small local companies are fine.
+  local: [CT, MA, NC]
   # Top-company and large-company matches must also be in `locations` (or remote / no city
   # given). Matches on pay alone can be anywhere.
   company_needs_location: true

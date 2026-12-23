@@ -1,30 +1,41 @@
 # JobScanner
 
 Email alerts, every 30 minutes, of new internships that are worth your time, from
-[intern-list.com](https://www.intern-list.com/), a community GitHub internship list, and
-about 100 top companies' own career sites. It runs free on GitHub Actions, so nothing runs on your computer.
+[intern-list.com](https://www.intern-list.com/), two community GitHub internship lists, and
+about 50 top companies' own career sites. It runs free on GitHub Actions, so nothing runs on your computer.
 
 Every 30 minutes (or however often you schedule it) it checks the lists you choose. It emails **every** newly posted internship
 that matches your rules, ranked best-first. Top matches arrive right away and the rest
 can wait for one morning digest. If nothing new matches, it sends no email.
-It never sends the same posting twice.
+It never sends the same posting twice. Postings in your `local` places (CT, MA and NC by default)
+get their own section at the top of the email and are never held for the digest.
 
-The default [`config.yaml`](config.yaml) watches **Cybersecurity** plus **network
-engineering** roles, on intern-list, SimplifyJobs' Summer 2027 list and 106 company
-career sites (security vendors, telecom, big tech, defense, banks and consulting).
-A posting qualifies if it meets any one of these:
+The default [`config.yaml`](config.yaml) watches **electrical and computer engineering**
+roles on intern-list, the SimplifyJobs and vanshb03 Summer 2027 lists, and 52 company career
+sites (chips and EDA, chip equipment, hardware and EV, space and defense, and trading firms that hire
+FPGA interns). Each title is sorted into a role track, best first:
 
-- pays **≥ $35/hr**
-- is in the **Bay Area, LA, San Diego, Seattle, NYC, Boston, Chicago, Austin, DC** or
-  anywhere in **CT**
+1. Chip design & verification
+2. Silicon test & validation
+3. FPGA & digital hardware
+4. Embedded & firmware
+5. Power electronics & batteries
+6. Hardware & electronics
+
+A title that fits no track is skipped, and so are non-electrical roles (software, business,
+mechanical, civil, optics). Utility, power-systems and controls roles are kept, in the last track.
+A posting then qualifies if it meets any one of these:
+
+- pays **≥ $28/hr**
+- is anywhere in the US
 - is at a **large company** (10,000+ employees) or a priority company, such as
-  Palo Alto Networks, CrowdStrike, NVIDIA, Apple or Meta, and is also in one of those
-  places, remote, or posted without a specific city
+  Analog Devices, Marvell, NVIDIA, Apple or RTX, and is also in the US, remote, or posted
+  without a specific city
 
 It skips roles for graduating classes other than May 2028 and PhD-only roles.
 
-The ranking puts priority companies first, then higher pay, then a preferred location,
-then bigger companies, then the newest postings.
+The ranking puts better tracks first, then priority companies, then higher pay, then a
+preferred location, then bigger companies, then the newest postings.
 
 ## Set it up for yourself (about 10 minutes)
 
@@ -116,7 +127,15 @@ Here's an example for electrical engineering:
 ```yaml
 lists:
   - key: eng
-    title_include: [electrical, hardware, embedded, power systems]
+tracks:
+  - name: Chip design
+    urgent: true
+    words: [asic, vlsi, " rtl", "rtl "]
+  - name: Hardware
+    words: [electrical engineer, hardware, embedded]
+title_exclude: [substation, construction, mba]
+eligibility:
+  exclude_companies: [AECOM, Kiewit]
 match: any
 criteria:
   min_hourly_pay: 30
@@ -128,8 +147,17 @@ criteria:
 - **`lists`**: the site's short names, which are the `?k=` value in its URLs. `cs` is
   Cybersecurity, `swe` is Software Engineering, `eng` is Engineering and Development,
   and `aiml` is ML/AI. Run `python -m jobscanner --show-lists` to see all of them.
-  `title_include` and `title_exclude` keep or drop titles that contain any of the
-  given words. They're case-insensitive.
+- **`tracks`**: the kinds of roles you want, best first. A title needs a word from one of
+  them or it's skipped, and it counts as the first track that matches. Better tracks are
+  emailed first, ahead of top companies and pay, and each email card shows its track.
+  A track with `urgent: true` is emailed right away instead of waiting for the digest.
+  Words are case-insensitive and match anywhere in the title, even inside other words, so
+  short ones are written as phrases (`" ic design"`, not `ic`) or with a space on one side
+  (`"rf "`, `" rf"`).
+- **`title_exclude`**: titles containing any of these words are dropped, even when a
+  track matches.
+- **`eligibility.exclude_companies`**: drop everything from these companies. Names match
+  the same way as `priority_companies`.
 - **GitHub lists**: a list entry with `repo:` reads a community internship repo instead,
   such as `SimplifyJobs/Summer2027-Internships`. Any repo with
   `.github/scripts/listings.json` in that format works. Those lists have no pay or
@@ -143,7 +171,7 @@ criteria:
   Recruiting careers URL (`https://….oraclecloud.com/hcmUI/CandidateExperience/en/sites/…`),
   or `careers: amazon`, `google` or `apple` for those companies' own sites. Meta and
   Microsoft aren't supported, because their job search only works in a browser. The section's
-  `title_require`, `title_include` and `title_exclude` apply to every site. The first
+  `title_require` (words like `intern` and `co-op` the title must have) applies to every site, along with `tracks` and `title_exclude`. The first
   check of a new site only records what's already posted, and after that you get each
   new job. Every company listed here counts as a priority company, and jobs located only
   outside the US are skipped.
@@ -177,6 +205,10 @@ criteria:
   (`"Denver, CO"`). Metros include their suburbs, e.g. Sunnyvale counts as Bay Area and
   McLean, VA counts as DC. The suburb lists are `METROS` in
   [`jobscanner/filters.py`](jobscanner/filters.py). "Remote, United States" doesn't count.
+- **`local`**: places you'd most like to work, in the same syntax as `locations`. Matches there
+  get a "Local · CT · MA · NC" section above everything else in the email, with the count in
+  the subject, and are sent right away. It only groups and prioritizes: role tracks, excludes
+  and eligibility still apply, so a local posting outside your tracks is still dropped.
 - **`priority_companies`**: ranked first, and they always count as large companies.
   Matching tolerates suffixes like "Inc." or "Corporation", but "Apple Bank" won't
   match "Apple".
